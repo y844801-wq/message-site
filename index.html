@@ -1,0 +1,150 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Message</title>
+
+<style>
+body {
+  margin: 0;
+  overflow: hidden;
+  background: black;
+  font-family: monospace;
+  color: #00ff88;
+}
+
+/* MATRIX */
+canvas {
+  position: absolute;
+  top: 0;
+  left: 0;
+  z-index: 0;
+}
+
+/* CONTAINER */
+.container {
+  position: relative;
+  z-index: 2;
+  height: 100vh;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  text-align: center;
+}
+
+h2 {
+  color: #00ffaa;
+}
+
+/* BUTTON */
+button {
+  margin-top: 20px;
+  padding: 10px 20px;
+  border: 1px solid #00ff88;
+  background: transparent;
+  color: #00ff88;
+  cursor: pointer;
+  transition: 0.3s;
+}
+
+button.active {
+  background: #00ff88;
+  color: black;
+  transform: scale(1.15);
+}
+
+/* MESSAGE ANIMATION */
+#msg {
+  margin-top: 25px;
+  font-size: 16px;
+  opacity: 0;
+  transform: scale(0.8);
+  transition: 0.6s ease;
+  line-height: 1.6;
+  max-width: 600px;
+}
+
+#msg.show {
+  opacity: 1;
+  transform: scale(1);
+}
+</style>
+</head>
+
+<body>
+
+<canvas id="matrix"></canvas>
+
+<div class="container">
+  <h2>Message</h2>
+
+  <button id="btn" onclick="toggleMsg()">Open Message</button>
+
+  <div id="msg"></div>
+</div>
+
+<script>
+
+/* MATRIX */
+const canvas = document.getElementById("matrix");
+const ctx = canvas.getContext("2d");
+
+canvas.width = window.innerWidth;
+canvas.height = window.innerHeight;
+
+const letters = "01ABCDEF#$%&*";
+const fontSize = 14;
+const columns = canvas.width / fontSize;
+const drops = Array(Math.floor(columns)).fill(1);
+
+function drawMatrix() {
+  ctx.fillStyle = "rgba(0,0,0,0.08)";
+  ctx.fillRect(0,0,canvas.width,canvas.height);
+
+  ctx.fillStyle = "#00ff88";
+  ctx.font = fontSize + "px monospace";
+
+  for(let i=0;i<drops.length;i++){
+    const text = letters[Math.floor(Math.random()*letters.length)];
+    ctx.fillText(text,i*fontSize,drops[i]*fontSize);
+
+    if(drops[i]*fontSize > canvas.height && Math.random()>0.975){
+      drops[i]=0;
+    }
+    drops[i]++;
+  }
+}
+
+setInterval(drawMatrix, 30);
+
+/* SOUND */
+const clickSound = new Audio("https://www.soundjay.com/buttons/sounds/button-16.mp3");
+
+/* TOGGLE */
+let opened = false;
+
+function toggleMsg(){
+  const msg = document.getElementById("msg");
+  const btn = document.getElementById("btn");
+
+  clickSound.play();
+
+  if(!opened){
+    msg.innerHTML = "I am just watching from a distance.<br>راني نشوف غير من بعيد.";
+    msg.classList.add("show");
+    btn.innerText = "Close Message";
+    btn.classList.add("active");
+    opened = true;
+  } else {
+    msg.classList.remove("show");
+    btn.innerText = "Open Message";
+    btn.classList.remove("active");
+    opened = false;
+  }
+}
+</script>
+
+</body>
+</html>
